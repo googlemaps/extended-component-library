@@ -30,6 +30,27 @@ class TestAPIConsumer extends BaseComponent {
   }
 }
 
+/** Fails the test if `value` is missing, and narrows its type. */
+function assertExists<T>(
+    value: T|null|undefined, description: string): asserts value is T {
+  if (value == null) {
+    throw new Error(`Expected ${description} to exist.`);
+  }
+}
+
+/** Returns whether `promise` is still pending after queued microtasks run. */
+async function isPending(promise: Promise<unknown>|undefined) {
+  let settled = false;
+  promise?.then(() => {
+    settled = true;
+  }, () => {
+    settled = true;
+  });
+  // Let promise chains that are already under way settle first.
+  for (let i = 0; i < 10; i++) await null;
+  return promise !== undefined && !settled;
+}
+
 describe('APILoader', () => {
   const env = new Environment();
 
@@ -42,6 +63,7 @@ describe('APILoader', () => {
       return fakeSdk;
     });
     const consoleWarnSpy = spyOn(console, 'warn');
+    const consoleErrorSpy = spyOn(console, 'error');
     const importLibrarySpy = spyOn(fakeSdk, 'importLibrary').and.callThrough();
 
     const root = env.render(html`
@@ -61,6 +83,7 @@ describe('APILoader', () => {
       consumerEl,
       scriptLoadSpy,
       consoleWarnSpy,
+      consoleErrorSpy,
       importLibrarySpy,
     };
   }
@@ -266,40 +289,70 @@ describe('APILoader', () => {
             loaderEl);
   });
 
-  it('rejects promise when API is requested without a loader', async () => {
-    const {consumerEl, scriptLoadSpy, consoleWarnSpy} =
+  it('logs error and keeps request pending without a loader', async () => {
+    const {consumerEl, scriptLoadSpy, consoleWarnSpy, consoleErrorSpy} =
         await prepareState({loaderHTML: html``});
 
-    await expectAsync((async () => {
-      waitForAnyPolling();
-      return await consumerEl!.coreLibraryPromise;
-    })())
-        .toBeRejectedWithError(
+    waitForAnyPolling();
+
+    expect(consoleErrorSpy)
+        .toHaveBeenCalledOnceWith(
             '<gmpx-test-api-consumer>: ' +
             'The Google Maps JavaScript API is required for this element to ' +
             'function correctly. Please ensure you have a <gmpx-api-loader> ' +
             'on the page with a valid API key. ' +
             'https://github.com/googlemaps/extended-component-library');
+    expect(await isPending(consumerEl?.coreLibraryPromise)).toBeTrue();
     expect(scriptLoadSpy).not.toHaveBeenCalled();
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it('rejects promise when API is requested without an API key', async () => {
-    const {consumerEl, scriptLoadSpy, consoleWarnSpy} = await prepareState();
+  it('logs error and keeps request pending without an API key', async () => {
+    const {consumerEl, scriptLoadSpy, consoleWarnSpy, consoleErrorSpy} =
+        await prepareState();
 
-    await expectAsync((async () => {
-      waitForAnyPolling();
-      return await consumerEl!.coreLibraryPromise;
-    })())
-        .toBeRejectedWithError(
+    waitForAnyPolling();
+
+    expect(consoleErrorSpy)
+        .toHaveBeenCalledOnceWith(
             '<gmpx-test-api-consumer>: ' +
             'The Google Maps JavaScript API is required for this element to ' +
             'function correctly. Please ensure you have a <gmpx-api-loader> ' +
             'on the page with a valid API key. ' +
             'https://github.com/googlemaps/extended-component-library');
+    expect(await isPending(consumerEl?.coreLibraryPromise)).toBeTrue();
     expect(scriptLoadSpy).not.toHaveBeenCalled();
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
+
+  it('resolves pending request when an API key is set after polling',
+     async () => {
+       const {loaderEl, consumerEl} = await prepareState();
+       assertExists(loaderEl, 'the API loader element');
+       assertExists(consumerEl, 'the consumer element');
+       waitForAnyPolling();
+
+       loaderEl.key = 'TEST_API_KEY';
+       await env.waitForStability();
+
+       const coreLibrary = env.fakeGoogleMapsHarness!.libraries['core'];
+       expect(await consumerEl.coreLibraryPromise).toBe(coreLibrary);
+       expect(consumerEl.coreLibrary).toBe(coreLibrary);
+     });
+
+  it('resolves pending request when a loader is added after polling',
+     async () => {
+       const {consumerEl} = await prepareState({loaderHTML: html``});
+       assertExists(consumerEl, 'the consumer element');
+       waitForAnyPolling();
+
+       env.render(html`<gmpx-api-loader key="TEST_API_KEY"></gmpx-api-loader>`);
+       await env.waitForStability();
+
+       const coreLibrary = env.fakeGoogleMapsHarness!.libraries['core'];
+       expect(await consumerEl.coreLibraryPromise).toBe(coreLibrary);
+       expect(consumerEl.coreLibrary).toBe(coreLibrary);
+     });
 
   it('resolves with library when API is requested programmatically with loader',
      async () => {
@@ -314,21 +367,21 @@ describe('APILoader', () => {
        expect(consoleWarnSpy).not.toHaveBeenCalled();
      });
 
-  it('rejects promise when API is requested programmatically without a loader',
+  it('logs error and keeps programmatic request pending without a loader',
      async () => {
-       const {scriptLoadSpy, consoleWarnSpy} =
+       const {scriptLoadSpy, consoleWarnSpy, consoleErrorSpy} =
            await prepareState({loaderHTML: html``, renderConsumerEl: false});
+       const libraryPromise = APILoader.importLibrary('core');
 
-       await expectAsync((async () => {
-         const libraryPromise = APILoader.importLibrary('core');
-         waitForAnyPolling();
-         return await libraryPromise;
-       })())
-           .toBeRejectedWithError(
+       waitForAnyPolling();
+
+       expect(consoleErrorSpy)
+           .toHaveBeenCalledOnceWith(
                'APILoader.importLibrary(): Unable to initialize the Google ' +
                'Maps JavaScript API. Please ensure you have a ' +
                '<gmpx-api-loader> on the page with a valid API key. ' +
                'https://github.com/googlemaps/extended-component-library');
+       expect(await isPending(libraryPromise)).toBeTrue();
        expect(scriptLoadSpy).not.toHaveBeenCalled();
        expect(consoleWarnSpy).not.toHaveBeenCalled();
      });

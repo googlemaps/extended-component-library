@@ -218,6 +218,8 @@ export class APILoader extends BaseComponent {
       APILoader.pollForGoogleMaps(
           /* numRetries= */ 5, /* interval= */ 1000,
           consumer && getLogger(consumer));
+      // Keep waiting after polling gives up: components call this once, and
+      // pages may configure the API late.
       googleMaps = await APILoader.googleMapsDeferred.promise;
     }
     return googleMaps.importLibrary(library);
@@ -262,7 +264,7 @@ export class APILoader extends BaseComponent {
             numRetries - 1, interval, logger, pollCount + 1);
       }, interval);
     } else {
-      // Throw an error if the Maps JavaScript API is not initialized after
+      // Log an error if the Maps JavaScript API is not initialized after
       // several polling attempts. This should help developers debug scenarios
       // where they forgot to include an API loader or script tag.
       let errorMessage = logger ?
@@ -274,7 +276,7 @@ export class APILoader extends BaseComponent {
       errorMessage += 'Please ensure you have a <gmpx-api-loader> on the ' +
           'page with a valid API key. ' +
           'https://github.com/googlemaps/extended-component-library';
-      throw new Error(errorMessage);
+      console.error(errorMessage);
     }
   }
 }
