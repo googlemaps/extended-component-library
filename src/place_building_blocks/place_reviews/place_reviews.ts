@@ -123,6 +123,10 @@ export class PlaceReviews extends PlaceDataConsumer {
 
   private renderOneReview(review: Review) {
     const attribution = review.authorAttribution;
+    // The author photo omits the referrer because its host rate-limits by
+    // referring domain and rejects requests from busy origins (e.g. localhost).
+    // Apps can't set this inside the shadow DOM, and a page-wide no-referrer
+    // policy would break referrer-restricted Maps API keys.
     const header = html`
       <div class="header">
         ${
@@ -135,6 +139,7 @@ export class PlaceReviews extends PlaceDataConsumer {
                 this.getMsg(
                     'PLACE_REVIEWS_AUTHOR_PHOTO_ALT',
                     attribution?.displayName ?? '')}
+                referrerpolicy="no-referrer"
                 src=${attribution!.photoURI!}>
           </a>
         `)}
