@@ -95,6 +95,19 @@ describe('PlaceReviews', () => {
     }
   });
 
+  it('omits the referrer when loading author photos', async () => {
+    const [reviews] = await prepareState(html`
+      <gmpx-place-reviews .place=${SAMPLE_FAKE_PLACE}></gmpx-place-reviews>
+    `);
+    const photos = reviews.renderRoot.querySelectorAll<HTMLImageElement>(
+        'img.author-photo');
+
+    expect(photos.length).toBeGreaterThan(0);
+    for (const photo of photos) {
+      expect(photo.referrerPolicy).toBe('no-referrer');
+    }
+  });
+
   it('renders the right quantity according to max-reviews', async () => {
     // clang-format off
     const els = await prepareState(html`
