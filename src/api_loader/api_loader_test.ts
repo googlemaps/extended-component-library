@@ -256,6 +256,9 @@ describe('APILoader', () => {
           `
     });
 
+    // The warning is logged by the second (duplicate) loader element.
+    const duplicateLoaderEl =
+        loaderEl!.parentNode!.querySelectorAll('gmpx-api-loader')[1];
     expect(scriptLoadSpy).toHaveBeenCalledTimes(1);
     expect(consoleWarnSpy)
         .toHaveBeenCalledOnceWith(
@@ -263,7 +266,7 @@ describe('APILoader', () => {
                 'Found multiple instances of this element on the same page. ' +
                 'The Google Maps JavaScript API can only be configured once; ' +
                 'please ensure you only have a single instance.',
-            loaderEl);
+            duplicateLoaderEl);
   });
 
   it('rejects promise when API is requested without a loader', async () => {
