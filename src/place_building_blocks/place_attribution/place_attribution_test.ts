@@ -20,13 +20,21 @@ function simpleStripComments(xml: string): string {
 }
 
 /**
+ * Removes HTML source location attributes, which may be added to rendered
+ * elements in development builds.
+ */
+function stripSourceLocations(html: string): string {
+  return html.replace(/\s+data-sourcecode-loc="[^"]*"/g, '');
+}
+
+/**
  * The inner HTML content of `renderRoot`, equivalent to `renderRoot.innerHTML`
  * when its type is `HTMLElement`. This is needed because `DocumentFragment`
  * does not have the `innerHTML` property.
  */
 function renderedHTML(renderRoot: HTMLElement|DocumentFragment): string {
   return Array.from(renderRoot.children)
-      .map((child) => child.outerHTML)
+      .map((child) => stripSourceLocations(child.outerHTML))
       .reduce((x, y) => x + y, '');
 }
 
