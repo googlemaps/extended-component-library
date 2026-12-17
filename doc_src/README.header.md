@@ -30,10 +30,12 @@ import '@googlemaps/extended-component-library/overlay_layout.js';
 Alternatively, we provide a CDN-hosted bundle that you can include directly in your HTML file as a [module script](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules#applying_the_module_to_your_html):
 
 ```html
-<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library"></script>
+<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library@x.y.z"></script>
 ```
 
 When using the CDN-hosted bundle, all components are available globally, and don’t require further imports. *Please note that unpkg is unaffiliated with Google Maps Platform and using their CDN may come with its own terms and expectations.*
+
+Replace `x.y.z` with the version you want to use. You can find the latest version on [npm](https://www.npmjs.com/package/@googlemaps/extended-component-library), and the [changelog](CHANGELOG.md) lists the changes in each version, including breaking ones. Your page keeps using that version until you change the number.
 
 ### Getting your API key
 
@@ -53,7 +55,7 @@ This example shows how to display information about a particular place, purely i
 
 ```html
 <!-- Please note unpkg.com is unaffiliated with Google Maps Platform -->
-<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library"></script>
+<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library@x.y.z"></script>
 
 <!-- Configure and load the Maps JS SDK with your API key -->
 <gmpx-api-loader key="YOUR_API_KEY"></gmpx-api-loader>
@@ -70,7 +72,7 @@ Web Components are also designed to be used with JavaScript. Here’s an example
 
 ```html
 <!-- Please note unpkg.com is unaffiliated with Google Maps Platform -->
-<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library"></script>
+<script type="module" src="https://unpkg.com/@googlemaps/extended-component-library@x.y.z"></script>
 
 <!-- Configure and load the Maps JS SDK with your API key -->
 <gmpx-api-loader key="YOUR_API_KEY"></gmpx-api-loader>
