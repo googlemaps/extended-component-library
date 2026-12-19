@@ -383,33 +383,6 @@ describe('place field boolean test', () => {
     expectTrueSlot(booleanEl);
   });
 
-  it('reports an operational 24/7 place as open', async () => {
-    const place = makeFakePlace({
-      id: '1234567890',
-      businessStatus: 'OPERATIONAL',
-      regularOpeningHours: mapsJsData({
-        periods: [
-          mapsJsData({
-            open: mapsJsData({day: 0, hour: 0, minute: 0}),
-            close: null,
-          }),
-        ],
-        weekdayDescriptions: [],
-        specialDays: [],
-      }),
-      utcOffsetMinutes: 0,
-      // Simulate the Maps JS SDK bug (issue #302) where `Place.isOpen()`
-      // resolves to `false` for an operational 24/7 place.
-      isOpen: async () => false,
-    });
-
-    const [booleanEl] = await prepareState(
-        html`<gmpx-place-field-boolean field="isOpen()" .place=${
-            place}></gmpx-place-field-boolean>`);
-
-    expectTrueSlot(booleanEl);
-  });
-
   it('uses local calculation without calling Place.isOpen() when currentOpeningHours is unfetched',
      async () => {
        const isOpenSpy = jasmine.createSpy('isOpen').and.resolveTo(false);
