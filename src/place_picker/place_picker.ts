@@ -169,6 +169,8 @@ export class PlacePicker extends BaseComponent {
    *
    * Multiple country codes can be specified in the attribute as a set of
    * space-separated tokens (for example, "us ca").
+   *
+   * @attr {string}
    */
   @property({converter: STRING_ARRAY_ATTRIBUTE_CONVERTER, reflect: true})
   country?: string[];
