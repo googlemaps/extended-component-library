@@ -81,7 +81,7 @@
     "@types/react": "^18.2.24",
     "@web/test-runner": "^0.17.1",
     "@web/test-runner-playwright": "^0.10.1",
-    "jasmine": "^5.1.0",
+    "jasmine": "^7.1.0",
     "markdown-table": "^3.0.3",
     "playwright": "^1.64.0",
     "rollup": "^3.29.4",
